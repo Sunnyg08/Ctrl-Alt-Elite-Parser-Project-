@@ -1,3 +1,4 @@
+
 grammar LightPython;
 
 tokens { INDENT, DEDENT }
@@ -6,28 +7,18 @@ tokens { INDENT, DEDENT }
 // Indentation Handling (INDENT / DEDENT)
 // Implemented: Wesley
 // ---------------------------------------
-// Python uses indentation instead of braces, so the
-// lexer must turn changes in leading whitespace into
-// INDENT and DEDENT tokens. ANTLR has no built-in way
-// to do this, so nextToken() is overridden below.
+// Python uses indentation instead of braces.
+// The lexer tracks indentation levels and
+// generates INDENT and DEDENT tokens.
 //
-// How it works:
-// - The NEWLINE rule also swallows any blank lines,
-//   comment-only lines, and the leading tabs/spaces of
-//   the next real line.
-// - That leading whitespace is measured. Deeper than
-//   the current level -> push it and emit INDENT.
-//   Shallower -> pop levels and emit one DEDENT each.
-// - At end of file, a final NEWLINE is added if the
-//   last line had none, then every open block is
-//   closed with DEDENTs.
-// - A tab counts as moving to the next multiple of 8,
-//   matching Python.
+// The NEWLINE rule handles blank lines,
+// comments, and leading whitespace.
+// Tabs are counted using multiples of 8.
 //
-// NOTE: this is Java code, so the grammar must be run
-// through the generated Java parser (TestRig). The
-// antlr4-parse interpreter ignores this code and will
-// not produce INDENT/DEDENT tokens.
+// Java lexer code is used for indentation,
+// so the generated Java parser must be used
+// for testing.
+
 @lexer::members {
     private java.util.LinkedList<Token> pending = new java.util.LinkedList<>();
     private java.util.ArrayDeque<Integer> indents = new java.util.ArrayDeque<>();
@@ -54,13 +45,19 @@ tokens { INDENT, DEDENT }
                 && lastToken.getType() != NEWLINE
                 && lastToken.getType() != LightPythonParser.DEDENT
                 && lastToken.getType() != EOF;
+
             if (needsNewline) {
                 pending.add(makeToken(NEWLINE, "\n", t));
             }
+
             while (indents.peek() > 0) {
                 indents.pop();
-                pending.add(makeToken(LightPythonParser.DEDENT, "<DEDENT>", t));
+                pending.add(makeToken(
+                    LightPythonParser.DEDENT,
+                    "<DEDENT>", t
+                ));
             }
+
             pending.add(t);
             return emitPending();
         }
@@ -78,15 +75,19 @@ tokens { INDENT, DEDENT }
     private void handleNewline(Token t) {
         pending.add(makeToken(NEWLINE, "\n", t));
 
-        // Indentation at end of file is handled by the EOF case
+        // EOF indentation is handled separately
         if (_input.LA(1) == EOF) {
             return;
         }
 
-        // Measure the whitespace after the last line break
         String text = t.getText();
-        int start = Math.max(text.lastIndexOf('\n'), text.lastIndexOf('\r')) + 1;
+        int start = Math.max(
+            text.lastIndexOf('\n'),
+            text.lastIndexOf('\r')
+        ) + 1;
+
         int width = 0;
+
         for (int i = start; i < text.length(); i++) {
             if (text.charAt(i) == '\t') {
                 width += 8 - (width % 8);
@@ -97,11 +98,17 @@ tokens { INDENT, DEDENT }
 
         if (width > indents.peek()) {
             indents.push(width);
-            pending.add(makeToken(LightPythonParser.INDENT, "<INDENT>", t));
+            pending.add(makeToken(
+                LightPythonParser.INDENT,
+                "<INDENT>", t
+            ));
         } else {
             while (width < indents.peek()) {
                 indents.pop();
-                pending.add(makeToken(LightPythonParser.DEDENT, "<DEDENT>", t));
+                pending.add(makeToken(
+                    LightPythonParser.DEDENT,
+                    "<DEDENT>", t
+                ));
             }
         }
     }
@@ -109,15 +116,18 @@ tokens { INDENT, DEDENT }
     private Token makeToken(int type, String text, Token from) {
         CommonToken token = new CommonToken(type, text);
         token.setLine(from.getLine());
-        token.setCharPositionInLine(from.getCharPositionInLine());
+        token.setCharPositionInLine(
+            from.getCharPositionInLine()
+        );
         token.setStartIndex(from.getStartIndex());
         token.setStopIndex(from.getStartIndex() - 1);
         return token;
     }
 }
 
+
 // CS 4450 - Principles of Programming Languages
-// Project Deliverable 2 - Lightweight Python Parser
+// Project Deliverable 3 - Lightweight Python Parser
 //
 // Group Members:
 // 1. Suneet Ghantaji
@@ -125,34 +135,31 @@ tokens { INDENT, DEDENT }
 // 3. Trevor Potthoff
 //
 // Purpose:
-// Extend our ANTLR4 grammar to support
-// conditional statements in Python.
+// Build an ANTLR4 grammar for a simplified
+// version of Python.
 //
 // Deliverable 1:
-// - Basic variable assignments
-// - Arithmetic expressions
-// - Compound assignments
-// - Numbers and strings
-// - Lists and Boolean values
-// - Negative numbers and parentheses
+// - Variable assignments and arithmetic
+// - Compound assignment operators
+// - Numbers, strings, and lists
+// - Boolean values
 //
-// Deliverable 2 Progress:
-// - Comparison operators
-// - Logical operators
-// - if, elif, and else grammar rules
-// - Basic block structure
+// Deliverable 2:
+// - if, elif, and else statements
+// - Comparison and logical operators
+// - Indentation handling
 //
-// - INDENT and DEDENT handling
-//
-// Remaining Work:
-// - Test the complete Deliverable 2 sample
-// - Generate the final parse tree image
+// Deliverable 3:
+// - while loops (Suneet)
+// - for loops (Wesley - TODO)
+// - Multiline comments (Trevor - TODO)
+// - Nested structures and final testing
 
 
 // ---------------------------------------
 // Part 1: Program Structure
 // Implemented: Suneet
-// Updated for Deliverable 2
+// Updated for Deliverable 2 and 3
 // ---------------------------------------
 
 program
@@ -166,11 +173,12 @@ program
 // Compound assignments: Wesley
 // ---------------------------------------
 
-// A statement can be a regular assignment
-// or a conditional statement.
+// Statements can be assignments,
+// conditionals, or while loops.
 statement
     : simpleStatement NEWLINE
     | ifStatement
+    | whileStatement
     ;
 
 simpleStatement
@@ -193,17 +201,38 @@ assignOp
 // Implemented: Suneet
 // ---------------------------------------
 
-// Supports if, elif, and else statements.
-// Each condition is followed by a code block.
+// Supports if, elif, and else blocks.
 ifStatement
     : IF condition ':' suite
       (ELIF condition ':' suite)*
       (ELSE ':' suite)?
     ;
 
-// A block: the line break after ':', then one or
-// more indented statements, closed by DEDENT.
-// INDENT/DEDENT come from the lexer code at the top.
+
+// ---------------------------------------
+// Part 2C: While Loops
+// Implemented: Suneet
+// Deliverable 3
+// ---------------------------------------
+
+// Supports while loops with conditions.
+// Reuses the existing condition and suite
+// rules for expressions and indented blocks.
+
+whileStatement
+    : WHILE condition ':' suite
+    ;
+
+
+// ---------------------------------------
+// Part 2D: Indented Code Blocks
+// Implemented: Wesley
+// ---------------------------------------
+
+// Blocks contain one or more statements.
+// INDENT and DEDENT are generated by
+// the lexer code at the top of this file.
+
 suite
     : NEWLINE INDENT
       (NEWLINE | statement)+
@@ -223,7 +252,8 @@ suite
 // 3. Multiplication, division, modulo
 // 4. Addition and subtraction
 //
-// Binary operations are left-associative.
+// Binary operators are left-associative.
+
 expression
     : '(' expression ')'                          # parenExpr
     | '-' expression                              # negateExpr
@@ -232,8 +262,7 @@ expression
     | atom                                        # atomExpr
     ;
 
-// Values, variable references, lists,
-// and Boolean values.
+// Values, identifiers, lists, and Booleans
 atom
     : NUMBER
     | STRING
@@ -249,7 +278,7 @@ atom
 // Implemented: Suneet
 // ---------------------------------------
 
-// Logical OR has the lowest precedence.
+// Logical OR has lowest precedence.
 condition
     : orCondition
     ;
@@ -291,8 +320,7 @@ comparisonOp
 // Implemented: Trevor
 // ---------------------------------------
 
-// Supports empty lists and lists
-// containing multiple expressions.
+// Lists can contain expressions or be empty.
 lists
     : '[' (expression (',' expression)*)? ']'
     ;
@@ -310,22 +338,38 @@ FALSE
 // ---------------------------------------
 // Part 5: Lexer Rules
 // Basic Implementation: Suneet
-// Deliverable 2 Keywords: Suneet
 // ---------------------------------------
 
-// Integer and decimal values.
-// Negative values are handled by expression.
+// Integer and decimal values
+// Negative numbers use the expression rule.
 NUMBER
     : [0-9]+ ('.' [0-9]+)?
     ;
 
-// Strings using single or double quotes
+// Single and double-quoted strings
 STRING
     : '"' ( '\\' . | ~["\\\r\n] )* '"'
     | '\'' ( '\\' . | ~['\\\r\n] )* '\''
     ;
 
-// Conditional keywords
+// ---------------------------------------
+// Deliverable 3 Keywords
+// ---------------------------------------
+
+// While loop keyword
+WHILE
+    : 'while'
+    ;
+
+// TODO - Wesley:
+// Add FOR, IN, and RANGE support
+// for Deliverable 3.
+
+
+// ---------------------------------------
+// Conditional Keywords
+// ---------------------------------------
+
 IF
     : 'if'
     ;
@@ -338,7 +382,11 @@ ELSE
     : 'else'
     ;
 
-// Logical keywords
+
+// ---------------------------------------
+// Logical Keywords
+// ---------------------------------------
+
 AND
     : 'and'
     ;
@@ -351,15 +399,20 @@ NOT
     : 'not'
     ;
 
+
 // Variable identifiers
 IDENTIFIER
     : [a-zA-Z_] [a-zA-Z_0-9]*
     ;
 
-// Newline characters.
-// Also absorbs blank lines, comment-only lines, and the
-// leading indentation of the next line, so the lexer
-// code at the top can measure the indentation.
+
+// ---------------------------------------
+// Newlines and Comments
+// ---------------------------------------
+
+// Handles newline characters, blank lines,
+// comment-only lines, and indentation.
+
 NEWLINE
     : LINE_BREAK ( [ \t]* LINE_COMMENT? LINE_BREAK )* [ \t]*
     ;
@@ -373,14 +426,19 @@ fragment LINE_COMMENT
     : '#' ~[\r\n]*
     ;
 
-// Ignore comments
+// Single-line comments
 COMMENT
     : '#' ~[\r\n]* -> skip
     ;
 
-// Spaces and tabs between tokens are skipped.
-// Leading indentation never reaches this rule,
-// because NEWLINE consumes it first.
+// TODO - Trevor:
+// Add support for triple-quoted text
+// used as multiline comments in
+// project_deliverable_3.py.
+
+
+// Skip spaces and tabs between tokens.
+// Leading indentation is handled by NEWLINE.
 WS
     : [ \t]+ -> skip
     ;
@@ -388,8 +446,8 @@ WS
 
 // ---------------------------------------
 // Part 6: Testing
-// Deliverable 1: Trevor
-// Deliverable 2: Trevor
+// Deliverable 1 and 2: Group Members
+// Deliverable 3: In Progress
 // ---------------------------------------
 
 // Deliverable 1:
@@ -397,7 +455,18 @@ WS
 // All 21 statements parsed successfully.
 //
 // Deliverable 2:
-// Tested project_deliverable_2.py.
-// Checked if, elif, else, and indentation.
-// Tested additional conditional statements.
-// Generated a parse tree image.
+// Tested with project_deliverable_2.py.
+// if, elif, else, and indentation worked.
+// Parse tree generated without reported errors.
+//
+// Deliverable 3:
+// while loop rules added.
+//
+// Remaining:
+// - Test while loops
+// - Implement for loops and range
+// - Add multiline comment handling
+// - Test nested structures
+// - Test project_deliverable_3.py
+// - Generate final parse tree image
+
