@@ -505,10 +505,3 @@ WS
 // for loop and range() rules added and
 // tested, including while loops nested
 // inside if statements inside for loops.
-//
-// Remaining:
-// - Test while loops
-// - Add multiline comment handling
-// - Test nested structures
-// - Test project_deliverable_3.py
-// - Generate final parse tree image
