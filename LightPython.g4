@@ -466,11 +466,17 @@ COMMENT
     : '#' ~[\r\n]* -> skip
     ;
 
-// TODO - Trevor:
+// multiline comments - (Trevor):
 // Add support for triple-quoted text
 // used as multiline comments in
 // project_deliverable_3.py.
 
+MULTILINE_COMMENT
+    : ( '"""' .*? '"""'
+      | '\'\'\'' .*? '\'\'\''
+      )
+      -> skip
+    ;
 
 // Skip spaces and tabs between tokens.
 // Leading indentation is handled by NEWLINE.
@@ -499,10 +505,4 @@ WS
 // for loop and range() rules added and
 // tested, including while loops nested
 // inside if statements inside for loops.
-//
-// Remaining:
-// - Test while loops
-// - Add multiline comment handling
-// - Test nested structures
-// - Test project_deliverable_3.py
-// - Generate final parse tree image
+// multiline comments also added
