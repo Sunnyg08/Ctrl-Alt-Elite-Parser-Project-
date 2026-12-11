@@ -2,221 +2,279 @@
 
 ## Project Overview
 
-This project is being developed for CS 4450 – Principles of Programming Languages at the University of Missouri–Columbia.
+This project was developed for CS 4450 – Principles of Programming Languages at the University of Missouri–Columbia.
 
-The goal of this project is to create a lightweight Python parser using ANTLR4. The parser will recognize and analyze a simplified version of Python syntax based on the sample code provided by the instructor.
+Our group created a lightweight Python 3 parser using ANTLR4 and a context-free grammar. The parser recognizes selected Python statements and generates parse trees that represent the structure of the source code.
 
-The parser should also support generalization, meaning it must recognize different variable names, numeric values, and expressions beyond those included in the original sample.
+The grammar was developed across three deliverables. Each deliverable adds new language features while maintaining support for the previous ones.
+
+This project focuses on syntax recognition rather than executing Python programs. It is not intended to support the entire Python language.
 
 ## Group Members
 
-1. Suneet Ghantaji
-2. Wesley Harpman
-3. Trevor Potthoff
+- Suneet Ghantaji
+- Wesley Harpman
+- Trevor Potthoff
+
+## Project Features
+
+### Deliverable 1 – Assignments and Arithmetic
+
+Implemented features:
+
+- Variable assignments
+- Integer and decimal values
+- Single- and double-quoted strings
+- Variable identifiers
+- Arithmetic operators: `+`, `-`, `*`, `/`, `%`
+- Compound assignments: `+=`, `-=`, `*=`, `/=`, `%=`
+- Negative numbers and parentheses
+- Arithmetic operator precedence
+- Lists, including empty lists
+- Boolean values (`True` and `False`)
+
+### Deliverable 2 – Conditional Statements
+
+Implemented features:
+
+- `if`, `elif`, and `else` statements
+- Comparison operators: `<`, `<=`, `>`, `>=`, `==`, `!=`
+- Logical operators: `and`, `or`, `not`
+- Parenthesized conditions
+- Logical operator precedence
+- Indented code blocks
+- `INDENT` and `DEDENT` token handling
+
+### Deliverable 3 – Loops, Nesting, and Comments
+
+Deliverable 3 extends the grammar to support:
+
+- `while` loops
+- `for` loops
+- Iteration over variables and lists
+- `range()` iteration
+- Nested loops and conditional statements
+- Single-line comments
+- Triple-quoted multiline text used as comments in the instructor's sample
+
+The `while` loop implementation has been tested successfully. The remaining Deliverable 3 features must be verified against the completed grammar before final submission.
 
 ## Project Files
 
-- `LightPython.g4` – Main ANTLR4 grammar file containing the lexer and parser rules.
-- `project_deliverable_1.py` – Sample Python program provided by the instructor for testing.
-- `README.md` – Project documentation, setup instructions, and development progress.
-- `.gitignore` – Excludes generated ANTLR files and temporary files from version control.
+| File | Description |
+|---|---|
+| `LightPython.g4` | Main ANTLR4 lexer and parser grammar |
+| `project_deliverable_1.py` | Instructor's Deliverable 1 sample |
+| `project_deliverable_2.py` | Instructor's Deliverable 2 sample |
+| `project_deliverable_3.py` | Instructor's Deliverable 3 sample |
+| `d3_while_test.py` | Additional while-loop test |
+| `README.md` | Project documentation and running instructions |
+| `.gitignore` | Excludes generated files and temporary files |
 
-## Requirements
+Additional team task documents may also be included in the repository.
 
-The following tools are required to generate and test the parser locally:
+## Software Requirements
 
-- ANTLR4 (version 4.13.2 used during initial testing)
+The parser is developed and tested using:
+
+- ANTLR4 version 4.13.2
 - Java Development Kit (JDK)
-- Terminal or command-line interface
-- Any text editor, such as VS Code or TextEdit
+- macOS with a terminal
+- A code editor such as TextEdit or Visual Studio Code
+- Git for repository management
 
-No Python packages are required to generate and test the ANTLR4 Java parser.
+The grammar contains Java lexer code for Python indentation handling. Therefore, the generated Java parser must be used for testing.
 
-ANTLR Lab (https://lab.antlr.org/) may also be used for browser-based testing.
+The commands below use the Homebrew ANTLR4 installation path on the Mac used during development. Other operating systems may use a different ANTLR JAR location.
 
-## Setup Instructions
+## Installation and Setup
 
 ### 1. Clone the Repository
-
-Open Terminal and run:
 
 ```bash
 git clone https://github.com/Sunnyg08/Ctrl-Alt-Elite-Parser-Project-.git
 cd Ctrl-Alt-Elite-Parser-Project-
 ```
 
-### 2. Generate the ANTLR Parser
+If the repository is already cloned, run:
 
-Run:
+```bash
+git switch main
+git pull --ff-only origin main
+```
+
+### 2. Generate the ANTLR Parser
 
 ```bash
 antlr LightPython.g4
 ```
 
-This generates the Java lexer, parser, listener, and supporting files from the grammar.
+ANTLR generates the Java lexer, parser, listener, and supporting files.
 
-### 3. Compile the Generated Files
-
-For the Homebrew ANTLR 4.13.2 installation used during initial testing on macOS:
+### 3. Compile the Generated Java Files
 
 ```bash
 javac -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." LightPython*.java
 ```
 
-The ANTLR JAR location may differ depending on the operating system and installation method.
+Successful compilation normally returns to the terminal without displaying errors.
 
-### 4. Test the Parser
+## How to Run the Parser
 
-To test the current starter grammar, create a file named `starter_test.py` containing:
+The following commands use the generated Java parser to test each instructor-provided sample.
 
-```python
-assign1 = "20"
-assign2 = 123
-assign3 = 1.23
-assign4 = assign1
-```
-
-Run:
+### Deliverable 1
 
 ```bash
-java -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." org.antlr.v4.gui.TestRig LightPython program -tree starter_test.py
+java -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." org.antlr.v4.gui.TestRig LightPython program -tree project_deliverable_1.py
 ```
 
-This command generates a text-based parse tree.
+This tests variable assignments, arithmetic expressions, lists, and Boolean values.
 
-After all grammar features have been implemented, replace `starter_test.py` with `project_deliverable_1.py` to test the instructor's complete sample.
-
-## Current Progress
-
-### Completed – Initial Grammar Setup
-
-- Created the `LightPython.g4` ANTLR4 grammar file.
-- Implemented basic program structure.
-- Implemented simple variable assignment statements.
-- Added lexer rules for variable identifiers.
-- Added support for integer and decimal values.
-- Added support for single-quoted and double-quoted strings.
-- Implemented newline handling and comment skipping.
-- Successfully generated the ANTLR Java parser files.
-- Successfully compiled the generated Java files.
-- Successfully generated a parse tree for four basic assignment statements.
-
-### Initial Test Results
-
-The starter grammar was tested using:
-
-```python
-assign1 = "20"
-assign2 = 123
-assign3 = 1.23
-assign4 = assign1
-```
-
-All four statements were successfully parsed without reported syntax errors.
-
-The initial test confirms that basic assignments, numbers, strings, and variable references are recognized.
-
-## Remaining Work and Group Responsibilities
-
-### Member 2 – Arithmetic Expressions and Operators
-
-Implement the following features in `LightPython.g4`:
-
-- Addition (`+`)
-- Subtraction (`-`)
-- Multiplication (`*`)
-- Division (`/`)
-- Modulo (`%`)
-- Compound assignment operators (`+=`, `-=`, `*=`, `/=`)
-- Negative numbers
-- Parenthesized expressions
-- Operator precedence
-
-Example statements to support:
-
-```python
-result = 10 + 5
-total = 4 * 3
-value = 20 / 2 + 5
-number = -1000
-result += 10
-```
-
-### Member 3 – Lists, Boolean Values, and Testing
-
-Implement and verify:
-
-- List expressions using square brackets.
-- Lists containing integers, decimals, and strings.
-- Boolean values (`True` and `False`).
-- Additional generalized test cases.
-- Testing the complete instructor-provided sample.
-- Identifying and resolving remaining syntax errors.
-
-Example statements to support:
-
-```python
-numbers = [1, 2, 3, 4, 5]
-letters = ['a', 'b', 'c']
-values = [1.5, 2.5, 3.5]
-flag = True
-```
-
-### All Group Members – Final Integration
-
-After completing the assigned sections, all members should:
-
-1. Merge their grammar changes into the main project.
-2. Review the grammar rules for compatibility.
-3. Regenerate the ANTLR parser.
-4. Compile the generated parser files.
-5. Test the full `project_deliverable_1.py` file.
-6. Confirm the entire sample generates a parse tree without syntax errors.
-7. Test generalized examples not included in the instructor's sample.
-8. Review and finalize the grammar before submission.
-
-## GitHub Collaboration
-
-Group members should work on separate Git branches to reduce conflicts.
-
-Before starting work, pull the latest changes:
+### Deliverable 2
 
 ```bash
-git pull origin main
+java -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." org.antlr.v4.gui.TestRig LightPython program -tree project_deliverable_2.py
 ```
 
-Create a feature branch:
+This tests conditional statements, comparison operators, logical operators, and indentation handling.
+
+### Deliverable 3
 
 ```bash
-git switch -c feature/your-feature-name
+java -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." org.antlr.v4.gui.TestRig LightPython program -tree project_deliverable_3.py
 ```
 
-After completing work, stage and commit the changes:
+This tests the combined grammar, including loops, nested structures, and comment handling.
+
+The final grammar should parse all three sample files without syntax or lexer errors.
+
+## Generating the Graphical Parse Tree
+
+To display the Deliverable 3 parse tree, run:
 
 ```bash
-git add LightPython.g4
-git commit -m "Implement grammar feature"
-git push -u origin feature/your-feature-name
+java -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." org.antlr.v4.gui.TestRig LightPython program -gui project_deliverable_3.py
 ```
 
-Create a pull request on GitHub to merge completed changes into the main branch.
+This opens ANTLR's graphical parse-tree viewer.
 
-## Submission Requirements
+The full Deliverable 3 parse tree should be saved or exported as an image for the Canvas assignment.
 
-According to the instructor's Deliverable 1 instructions, groups using ANTLR should submit only their completed `.g4` grammar files.
+The tree displays the program's syntax structure, including statements, expressions, loops, conditions, and indented blocks.
 
-For this project, the intended submission is:
+## Indentation Handling
 
-`LightPython.g4`
+Python uses indentation to identify code blocks instead of braces.
 
-The final grammar must successfully parse the instructor's provided sample and support generalized versions of the demonstrated Python syntax.
+Our ANTLR grammar includes Java lexer code to track indentation levels and generate `INDENT` and `DEDENT` tokens.
 
-The automatically generated Java files, Python sample file, and README are maintained for development and testing but are not required for the ANTLR submission.
+The lexer uses a stack to track indentation depth and processes changes in leading whitespace. This allows the parser to recognize statements inside conditional blocks and loops.
+
+## Testing and Verification
+
+### Deliverable 1
+
+- ANTLR generation successful
+- Generated Java parser compiled successfully
+- All 21 instructor sample statements parsed without reported errors
+- Additional 9-statement generalization test passed
+
+### Deliverable 2
+
+- ANTLR generation successful
+- Generated Java parser compiled successfully
+- Full instructor sample parsed without reported errors
+- Conditional statements and indentation tokens verified
+- Deliverable 1 sample retested successfully
+
+### Deliverable 3
+
+The initial `while` loop implementation was tested using `d3_while_test.py`.
+
+Verified during initial testing:
+
+- ANTLR generation successful
+- Java compilation successful
+- Basic `while` statements recognized
+- `while True` recognized
+- Nested `if` statements inside `while` recognized
+- Indentation tokens generated correctly for the tested examples
+
+**Final verification pending:** Run the completed Deliverable 3 grammar against all three instructor samples and additional nested-structure tests.
+
+## Demo Video
+
+Our final project demonstration covers:
+
+1. Introduction to the project and group members
+2. GitHub repository and ANTLR grammar overview
+3. Generating the parser
+4. Compiling the generated Java files
+5. Running Deliverable 1
+6. Running Deliverable 2
+7. Running Deliverable 3
+8. Displaying the graphical parse tree
+9. Summary of supported features
+
+**Demo Video:** [Add the final video link here after recording]
+
+## GitHub Repository
+
+The complete project is hosted at:
+
+https://github.com/Sunnyg08/Ctrl-Alt-Elite-Parser-Project-
+
+## Group Contributions
+
+### Suneet Ghantaji
+
+- Initial ANTLR4 grammar and project setup
+- Assignment rules and basic lexer rules
+- Conditional statements and logical expressions
+- Deliverable 3 `while` loop implementation
+- GitHub integration and testing support
+- Project documentation
+
+### Wesley Harpman
+
+- Arithmetic expressions and assignment operators
+- Expression precedence
+- Python indentation handling
+- `INDENT` and `DEDENT` lexer implementation
+- Deliverable 3 `for` loop implementation assignment
+
+### Trevor Potthoff
+
+- List expressions and Boolean values
+- Deliverable 1 and 2 testing contributions
+- Deliverable 3 comment handling assignment
+- Additional testing and parse-tree preparation assignment
+
+Final contributions should be updated to reflect completed and merged work before submission.
+
+## Final Submission
+
+The Deliverable 3 assignment requires:
+
+- `LightPython.g4`
+- An image of the complete Deliverable 3 parse tree
+
+The finalized project submission also requires:
+
+- A ZIP archive containing the project
+- A GitHub repository link
+- A working parser demonstration video
+- Completed GitHub README documentation
+
+Only one group member needs to submit the final project ZIP, according to the project description.
 
 ## Project Status
 
-**In Progress – Initial ANTLR4 Grammar Completed**
+**Deliverable 1:** Completed and tested.
 
-Basic assignment parsing has been implemented and successfully tested.
+**Deliverable 2:** Grammar completed and instructor sample tested.
 
-Arithmetic expressions, compound assignments, list syntax, Boolean values, and full-sample verification remain to be completed before final submission.
+**Deliverable 3:** Initial while-loop implementation tested; final integration and testing must be confirmed.
+
+**Documentation:** Prepared; final demo video link and Deliverable 3 results pending.

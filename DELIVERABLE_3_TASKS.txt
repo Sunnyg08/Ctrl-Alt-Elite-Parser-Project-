@@ -1,0 +1,134 @@
+CS 4450 – PROJECT DELIVERABLE 3
+GROUP TASKS AND INSTRUCTIONS
+
+PROJECT GOAL
+
+Extend LightPython.g4 to support Deliverable 3 requirements while preserving Deliverables 1 and 2.
+
+Deliverable 3 requires:
+- while loops
+- for loops
+- Nested structures
+- Comment handling
+- Final testing and a parse-tree image
+
+----------------------------------------
+1. COMPLETED – SUNEET
+----------------------------------------
+
+- Updated LightPython.g4 for Deliverable 3
+- Added the whileStatement rule
+- Added WHILE keyword recognition
+- Updated the statement rule
+- Reused existing condition and suite rules
+- Tested basic while loops
+- Tested nested if statements inside while
+- Tested while True loops
+- Confirmed ANTLR generation and Java compilation
+
+----------------------------------------
+2. WESLEY – FOR LOOPS
+----------------------------------------
+
+Implement for loops in LightPython.g4.
+
+Required features:
+- for keyword
+- in keyword
+- Iterating through lists and variables
+- range() expressions
+- Indented loop bodies
+- Nested if and while statements inside for loops
+
+Examples:
+
+for data in array1:
+    data = data + 1
+
+for i in range(0,5):
+    data = data * 2
+
+The professor's sample also contains while loops nested inside if statements inside a for loop.
+
+Make sure these work with the existing indentation implementation.
+
+----------------------------------------
+3. TREVOR – COMMENTS AND TESTING
+----------------------------------------
+
+Add support for triple-quoted text used as comments in the professor's sample.
+
+The sample includes:
+- # single-line comments
+- Triple-quoted multiline text
+- Triple-quoted single-line text
+
+Make sure these do not interfere with regular string literals or indentation.
+
+Then test:
+- All Deliverable 1 features
+- All Deliverable 2 features
+- The entire Deliverable 3 sample
+- Nested loops and conditional statements
+- Additional generalized examples
+
+Generate and save an image showing the complete Deliverable 3 parse tree.
+
+----------------------------------------
+4. GITHUB WORKFLOW
+----------------------------------------
+
+Repository:
+https://github.com/Sunnyg08/Ctrl-Alt-Elite-Parser-Project-
+
+Pull the latest version of main.
+
+Create a separate feature branch for your changes.
+
+Wesley:
+feature/d3-for-loops
+
+Trevor:
+feature/d3-comments-testing
+
+Commit and push your work.
+
+Open a pull request for review before merging.
+
+----------------------------------------
+5. TESTING
+----------------------------------------
+
+Generate:
+
+antlr LightPython.g4
+
+Compile:
+
+javac -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." LightPython*.java
+
+Test Deliverable 3:
+
+java -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." org.antlr.v4.gui.TestRig LightPython program -tree project_deliverable_3.py
+
+Graphical tree:
+
+java -cp "/opt/homebrew/Cellar/antlr/4.13.2/antlr-4.13.2-complete.jar:." org.antlr.v4.gui.TestRig LightPython program -gui project_deliverable_3.py
+
+Java paths may differ on other operating systems.
+
+----------------------------------------
+6. FINAL SUBMISSION
+----------------------------------------
+
+Deliverable 3 Canvas submission:
+1. LightPython.g4
+2. Complete parse-tree image
+
+Final project requirements also include:
+- Completed GitHub README
+- Working demo video
+- Final project ZIP
+- GitHub repository link
+
+PROJECT STATUS: DELIVERABLE 3 IN PROGRESS
