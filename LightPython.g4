@@ -1,4 +1,3 @@
-
 grammar LightPython;
 
 tokens { INDENT, DEDENT }
@@ -151,7 +150,7 @@ tokens { INDENT, DEDENT }
 //
 // Deliverable 3:
 // - while loops (Suneet)
-// - for loops (Wesley - TODO)
+// - for loops and range() (Wesley)
 // - Multiline comments (Trevor - TODO)
 // - Nested structures and final testing
 
@@ -174,11 +173,12 @@ program
 // ---------------------------------------
 
 // Statements can be assignments,
-// conditionals, or while loops.
+// conditionals, while loops, or for loops.
 statement
     : simpleStatement NEWLINE
     | ifStatement
     | whileStatement
+    | forStatement
     ;
 
 simpleStatement
@@ -225,7 +225,24 @@ whileStatement
 
 
 // ---------------------------------------
-// Part 2D: Indented Code Blocks
+// Part 2D: For Loops
+// Implemented: Wesley
+// Deliverable 3
+// ---------------------------------------
+
+// Loops over any expression: a list, a
+// variable, or a function call such as
+// range(0, 5). The body reuses suite, so it
+// can contain nested if, while, and for
+// statements.
+
+forStatement
+    : FOR IDENTIFIER IN expression ':' suite
+    ;
+
+
+// ---------------------------------------
+// Part 2E: Indented Code Blocks
 // Implemented: Wesley
 // ---------------------------------------
 
@@ -262,14 +279,25 @@ expression
     | atom                                        # atomExpr
     ;
 
-// Values, identifiers, lists, and Booleans
+// Values, identifiers, function calls,
+// lists, and Booleans
 atom
     : NUMBER
     | STRING
+    | functionCall
     | IDENTIFIER
     | lists
     | TRUE
     | FALSE
+    ;
+
+// Function calls such as range(5),
+// range(0, 5), or range(0, 10, 2).
+// Written generally, so range is handled
+// as a normal function name instead of a
+// special keyword. Implemented: Wesley
+functionCall
+    : IDENTIFIER '(' (expression (',' expression)*)? ')'
     ;
 
 
@@ -361,9 +389,16 @@ WHILE
     : 'while'
     ;
 
-// TODO - Wesley:
-// Add FOR, IN, and RANGE support
-// for Deliverable 3.
+// For loop keywords (Wesley).
+// Must stay above IDENTIFIER so they are
+// not matched as variable names.
+FOR
+    : 'for'
+    ;
+
+IN
+    : 'in'
+    ;
 
 
 // ---------------------------------------
@@ -461,12 +496,13 @@ WS
 //
 // Deliverable 3:
 // while loop rules added.
+// for loop and range() rules added and
+// tested, including while loops nested
+// inside if statements inside for loops.
 //
 // Remaining:
 // - Test while loops
-// - Implement for loops and range
 // - Add multiline comment handling
 // - Test nested structures
 // - Test project_deliverable_3.py
 // - Generate final parse tree image
-
